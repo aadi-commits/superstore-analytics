@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+const API_BASE_URL = "https://superstore-analytics-api.onrender.com/api";
 
 const buildQueryString = (filters = {}) => {
   const params = new URLSearchParams();
