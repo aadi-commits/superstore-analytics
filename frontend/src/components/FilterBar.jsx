@@ -17,29 +17,41 @@ import { RotateCcw, SlidersHorizontal } from "lucide-react";
 
 const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
   return (
-    <Card className="mb-6">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <SlidersHorizontal className="h-5 w-5" />
-            Dashboard Filters
-          </CardTitle>
-          <CardDescription>
-            Filter analytics by business dimensions
-          </CardDescription>
-        </div>
+    <Card className="mb-6 overflow-hidden">
+      {/* Header */}
+      <CardHeader className="px-4 py-4 sm:px-6 sm:py-5">
+        <div className="flex items-start justify-between gap-4">
+          {/* Title */}
+          <div className="min-w-0">
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <SlidersHorizontal className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+              <span>Dashboard Filters</span>
+            </CardTitle>
 
-        <Button variant="outline" onClick={onReset}>
-          <RotateCcw className="mr-2 h-4 w-4" />
-          Reset
-        </Button>
+            <CardDescription className="mt-1 text-xs sm:text-sm">
+              Filter analytics by business dimensions
+            </CardDescription>
+          </div>
+
+          {/* Reset */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onReset}
+            className="shrink-0"
+          >
+            <RotateCcw className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
+            Reset
+          </Button>
+        </div>
       </CardHeader>
 
-      <CardContent>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Filters */}
+      <CardContent className="px-4 pb-4 pt-0 sm:px-6 sm:pb-6">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-5 lg:grid-cols-5">
           {/* Region */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Region</label>
+          <div className="min-w-0 space-y-1.5">
+            <label className="text-xs font-medium sm:text-sm">Region</label>
 
             <Select
               value={filters.region}
@@ -47,7 +59,7 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
                 onFilterChange("region", value === "all" ? "" : value)
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 w-full text-xs sm:h-10 sm:text-sm">
                 <SelectValue placeholder="All Regions" />
               </SelectTrigger>
 
@@ -64,8 +76,8 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
           </div>
 
           {/* Category */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Category</label>
+          <div className="min-w-0 space-y-1.5">
+            <label className="text-xs font-medium sm:text-sm">Category</label>
 
             <Select
               value={filters.category}
@@ -73,7 +85,7 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
                 onFilterChange("category", value === "all" ? "" : value)
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 w-full text-xs sm:h-10 sm:text-sm">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
 
@@ -90,8 +102,8 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
           </div>
 
           {/* Segment */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Segment</label>
+          <div className="min-w-0 space-y-1.5">
+            <label className="text-xs font-medium sm:text-sm">Segment</label>
 
             <Select
               value={filters.segment}
@@ -99,7 +111,7 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
                 onFilterChange("segment", value === "all" ? "" : value)
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 w-full text-xs sm:h-10 sm:text-sm">
                 <SelectValue placeholder="All Segments" />
               </SelectTrigger>
 
@@ -116,8 +128,8 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
           </div>
 
           {/* Start Year */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Start Year</label>
+          <div className="min-w-0 space-y-1.5">
+            <label className="text-xs font-medium sm:text-sm">Start Year</label>
 
             <Select
               value={filters.startYear}
@@ -125,7 +137,7 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
                 onFilterChange("startYear", value === "all" ? "" : value)
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 w-full text-xs sm:h-10 sm:text-sm">
                 <SelectValue placeholder="All Years" />
               </SelectTrigger>
 
@@ -146,8 +158,8 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
           </div>
 
           {/* End Year */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">End Year</label>
+          <div className="min-w-0 space-y-1.5">
+            <label className="text-xs font-medium sm:text-sm">End Year</label>
 
             <Select
               value={filters.endYear}
@@ -155,7 +167,7 @@ const FilterBar = ({ options, filters, onFilterChange, onReset }) => {
                 onFilterChange("endYear", value === "all" ? "" : value)
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 w-full text-xs sm:h-10 sm:text-sm">
                 <SelectValue placeholder="All Years" />
               </SelectTrigger>
 
