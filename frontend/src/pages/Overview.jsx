@@ -42,6 +42,7 @@ const Overview = () => {
   });
 
   const [filters, setFilters] = useState(initialFilters);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -139,60 +140,120 @@ const Overview = () => {
           onReset={handleReset}
         />
 
-        {/* Loading / Error / Empty / Dashboard */}
-        {loading ? (
+        {/* ----------------------------------------
+            Initial Loading
+        ---------------------------------------- */}
+
+        {loading && !summary ? (
           <LoadingState />
-        ) : error ? (
-          <ErrorState message={error} onRetry={fetchDashboardData} />
+        ) : error && !summary ? (
+          /* ----------------------------------------
+             Initial Error
+          ---------------------------------------- */
+          <ErrorState onRetry={fetchDashboardData} />
         ) : !summary || salesTrend.length === 0 ? (
+          /* ----------------------------------------
+             Empty State
+          ---------------------------------------- */
           <EmptyState onReset={handleReset} />
         ) : (
-          <>
+          /* ----------------------------------------
+             Dashboard
+          ---------------------------------------- */
+          <div className="relative">
             {/* ----------------------------------------
-                KPI Cards
+                Updating Indicator
             ---------------------------------------- */}
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <KpiCard
-                title="Total Sales"
-                value={`$${summary.total_sales.toLocaleString()}`}
-              />
+            {loading && (
+              <>
+                {/* Top progress indicator */}
+                <div className="absolute -top-2 left-0 right-0 z-20 h-1 overflow-hidden rounded-full bg-muted">
+                  <div className="dashboard-loading-bar h-full w-1/3 rounded-full bg-primary" />
+                </div>
 
-              <KpiCard
-                title="Total Profit"
-                value={`$${summary.total_profit.toLocaleString()}`}
-              />
-
-              <KpiCard
-                title="Profit Margin"
-                value={`${summary.profit_margin}%`}
-              />
-            </div>
+                {/* Updating badge */}
+                <div className="absolute right-0 top-2 z-20 flex items-center gap-2 rounded-full border bg-background/95 px-3 py-1.5 text-xs font-medium shadow-sm backdrop-blur">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+                  Updating
+                </div>
+              </>
+            )}
 
             {/* ----------------------------------------
-                Primary Analytics
+                Existing Dashboard
             ---------------------------------------- */}
 
-            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(420px,0.9fr)]">
-              <div className="self-start">
-                <SalesTrendChart data={salesTrend} />
+            <div
+              className={`space-y-5 transition-opacity duration-200 ${
+                loading ? "opacity-60" : "opacity-100"
+              }`}
+            >
+              {/* ----------------------------------------
+                  KPI Cards
+              ---------------------------------------- */}
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <KpiCard
+                  title="Total Sales"
+                  value={`$${summary.total_sales.toLocaleString()}`}
+                />
+
+                <KpiCard
+                  title="Total Profit"
+                  value={`$${summary.total_profit.toLocaleString()}`}
+                />
+
+                <KpiCard
+                  title="Profit Margin"
+                  value={`${summary.profit_margin}%`}
+                />
               </div>
 
-              <div className="self-start">
-                <KeyInsights data={insights} />
+              {/* ----------------------------------------
+                  Primary Analytics
+              ---------------------------------------- */}
+
+              <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(420px,0.9fr)]">
+                <div className="self-start">
+                  <SalesTrendChart data={salesTrend} />
+                </div>
+
+                <div className="self-start">
+                  <KeyInsights data={insights} />
+                </div>
+              </div>
+
+              {/* ----------------------------------------
+                  Secondary Analytics
+              ---------------------------------------- */}
+
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <CategoryPerformanceChart data={categoryPerformance} />
+
+                <RegionPerformanceChart data={regionPerformance} />
               </div>
             </div>
 
             {/* ----------------------------------------
-                Secondary Analytics
+                Refresh Error
             ---------------------------------------- */}
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <CategoryPerformanceChart data={categoryPerformance} />
+            {error && (
+              <div className="mt-3 flex items-center justify-between rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-2 text-sm">
+                <span className="text-destructive">
+                  Unable to update dashboard. Showing previous data.
+                </span>
 
-              <RegionPerformanceChart data={regionPerformance} />
-            </div>
-          </>
+                <button
+                  onClick={fetchDashboardData}
+                  className="font-medium underline underline-offset-4"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+          </div>
         )}
       </main>
     </div>
