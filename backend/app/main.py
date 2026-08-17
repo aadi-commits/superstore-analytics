@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.utils.data_loader import load_data
 from app.routes.dashboard import router as dashboard_router
 from app.routes.filters import router as filter_router
 
@@ -13,6 +14,11 @@ app = FastAPI(
     version="1.0.0",
 )
 
+@app.on_event("startup")
+def preload_data():
+    print("🚀 Preloading Superstore dataset...")
+    load_data()
+    print("✅ Superstore dataset loaded into memory")
 
 allowed_origins = os.getenv(
     "ALLOWED_ORIGINS",

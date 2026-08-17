@@ -9,6 +9,7 @@ import KeyInsights from "@/components/KeyInsights";
 import LoadingState from "@/components/LoadingState";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
+import AnalyticsWakeUp from "@/components/AnalyticsWakeUp";
 
 import {
   getDashboardSummary,
@@ -43,7 +44,18 @@ const Overview = () => {
 
   const [filters, setFilters] = useState(initialFilters);
 
+  // ----------------------------------------
+  // Loading states
+  // ----------------------------------------
+
   const [loading, setLoading] = useState(true);
+  const [isWakingUp, setIsWakingUp] = useState(false);
+
+  const [salesTrendLoading, setSalesTrendLoading] = useState(true);
+  const [categoryLoading, setCategoryLoading] = useState(true);
+  const [regionLoading, setRegionLoading] = useState(true);
+  const [insightsLoading, setInsightsLoading] = useState(true);
+
   const [error, setError] = useState(null);
 
   // ----------------------------------------
@@ -56,7 +68,7 @@ const Overview = () => {
         const options = await getFilterOptions();
         setFilterOptions(options);
       } catch (err) {
-        setError(err.message);
+        setError("Unable to load filter options.");
       }
     };
 
@@ -68,28 +80,93 @@ const Overview = () => {
   // ----------------------------------------
 
   const fetchDashboardData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setIsWakingUp(false);
+
+    // Show wake-up message only if the
+    // initial critical requests take > 3 seconds.
+    const wakeUpTimer = setTimeout(() => {
+      setIsWakingUp(true);
+    }, 3000);
+
+    setSalesTrendLoading(true);
+    setCategoryLoading(true);
+    setRegionLoading(true);
+    setInsightsLoading(true);
+
+    // ----------------------------------------
+    // 1. Summary
+    // ----------------------------------------
+
     try {
-      setLoading(true);
-      setError(null);
-
-      const [summaryData, trendData, categoryData, regionData, insightsData] =
-        await Promise.all([
-          getDashboardSummary(filters),
-          getSalesTrend(filters),
-          getCategoryPerformance(filters),
-          getRegionPerformance(filters),
-          getInsights(filters),
-        ]);
-
+      const summaryData = await getDashboardSummary(filters);
       setSummary(summaryData);
+    } catch (err) {
+      setError("Unable to load dashboard summary.");
+    }
+
+    // ----------------------------------------
+    // 2. Sales Trend
+    // ----------------------------------------
+
+    try {
+      const trendData = await getSalesTrend(filters);
       setSalesTrend(trendData);
+    } catch (err) {
+      setError("Unable to load sales trend.");
+    } finally {
+      setSalesTrendLoading(false);
+    }
+
+    // ----------------------------------------
+    // Critical initial loading is complete
+    // ----------------------------------------
+
+    clearTimeout(wakeUpTimer);
+    setIsWakingUp(false);
+
+    // Summary + Sales Trend are enough
+    // to make the dashboard usable.
+    setLoading(false);
+
+    // ----------------------------------------
+    // 3. Category Performance
+    // ----------------------------------------
+
+    try {
+      const categoryData = await getCategoryPerformance(filters);
       setCategoryPerformance(categoryData);
+    } catch (err) {
+      setError("Unable to load category performance.");
+    } finally {
+      setCategoryLoading(false);
+    }
+
+    // ----------------------------------------
+    // 4. Region Performance
+    // ----------------------------------------
+
+    try {
+      const regionData = await getRegionPerformance(filters);
       setRegionPerformance(regionData);
+    } catch (err) {
+      setError("Unable to load region performance.");
+    } finally {
+      setRegionLoading(false);
+    }
+
+    // ----------------------------------------
+    // 5. Insights
+    // ----------------------------------------
+
+    try {
+      const insightsData = await getInsights(filters);
       setInsights(insightsData.insights);
     } catch (err) {
-      setError(err.message);
+      setError("Unable to load insights.");
     } finally {
-      setLoading(false);
+      setInsightsLoading(false);
     }
   }, [filters]);
 
@@ -145,13 +222,17 @@ const Overview = () => {
         ---------------------------------------- */}
 
         {loading && !summary ? (
-          <LoadingState />
+          <div className="space-y-3">
+            <LoadingState />
+
+            {isWakingUp && <AnalyticsWakeUp />}
+          </div>
         ) : error && !summary ? (
           /* ----------------------------------------
              Initial Error
           ---------------------------------------- */
           <ErrorState onRetry={fetchDashboardData} />
-        ) : !summary || salesTrend.length === 0 ? (
+        ) : !summary ? (
           /* ----------------------------------------
              Empty State
           ---------------------------------------- */
@@ -181,7 +262,7 @@ const Overview = () => {
             )}
 
             {/* ----------------------------------------
-                Existing Dashboard
+                Dashboard
             ---------------------------------------- */}
 
             <div
@@ -216,11 +297,19 @@ const Overview = () => {
 
               <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(420px,0.9fr)]">
                 <div className="self-start">
-                  <SalesTrendChart data={salesTrend} />
+                  {salesTrendLoading ? (
+                    <LoadingState />
+                  ) : (
+                    <SalesTrendChart data={salesTrend} />
+                  )}
                 </div>
 
                 <div className="self-start">
-                  <KeyInsights data={insights} />
+                  {insightsLoading ? (
+                    <LoadingState />
+                  ) : (
+                    <KeyInsights data={insights} />
+                  )}
                 </div>
               </div>
 
@@ -229,9 +318,17 @@ const Overview = () => {
               ---------------------------------------- */}
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <CategoryPerformanceChart data={categoryPerformance} />
+                {categoryLoading ? (
+                  <LoadingState />
+                ) : (
+                  <CategoryPerformanceChart data={categoryPerformance} />
+                )}
 
-                <RegionPerformanceChart data={regionPerformance} />
+                {regionLoading ? (
+                  <LoadingState />
+                ) : (
+                  <RegionPerformanceChart data={regionPerformance} />
+                )}
               </div>
             </div>
 

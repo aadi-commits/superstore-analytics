@@ -1,4 +1,5 @@
 import pandas as pd
+from functools import lru_cache
 
 from app.utils.data_loader import load_data
 
@@ -49,7 +50,7 @@ def prepare_data() -> pd.DataFrame:
 
     return df
 
-
+@lru_cache(maxsize=128)
 def get_summary(
     region: str | None = None,
     category: str | None = None,
@@ -83,7 +84,7 @@ def get_summary(
         "profit_margin": round(float(profit_margin), 2),
     }
 
-
+@lru_cache(maxsize=128)
 def get_sales_trend(
     region: str | None = None,
     category: str | None = None,
@@ -124,7 +125,7 @@ def get_sales_trend(
 
     return monthly_sales.to_dict(orient="records")
 
-
+@lru_cache(maxsize=128)
 def get_category_performance(
     region: str | None = None,
     category: str | None = None,
@@ -172,7 +173,7 @@ def get_category_performance(
 
     return category_performance.to_dict(orient="records")
 
-
+@lru_cache(maxsize=128)
 def get_region_performance(
     region: str | None = None,
     category: str | None = None,
@@ -220,7 +221,7 @@ def get_region_performance(
 
     return region_performance.to_dict(orient="records")
 
-
+@lru_cache(maxsize=128)
 def get_insights(
     region: str | None = None,
     category: str | None = None,
