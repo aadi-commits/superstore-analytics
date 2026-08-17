@@ -1,12 +1,10 @@
-import pandas as pd
+from app.utils.data_loader import get_prepared_data
+from app.utils.timing import timed
 
-from app.utils.data_loader import load_data
 
-
+@timed("filters.options")
 def get_filter_options():
-    df = load_data()
-
-    df["Order Date"] = pd.to_datetime(df["Order Date"])
+    df = get_prepared_data()
 
     return {
         "regions": sorted(
