@@ -222,10 +222,14 @@ const Overview = () => {
         ---------------------------------------- */}
 
         {loading && !summary ? (
-          <div className="space-y-3">
+          <div className="relative">
             <LoadingState />
 
-            {isWakingUp && <AnalyticsWakeUp />}
+            {isWakingUp && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/40 px-4 backdrop-blur-[2px]">
+                <AnalyticsWakeUp />
+              </div>
+            )}
           </div>
         ) : error && !summary ? (
           /* ----------------------------------------

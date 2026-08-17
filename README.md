@@ -6,7 +6,7 @@
 
 **Dashboard:** https://adit-superstore-analytics.netlify.app/
 
-**Backend API:** https://superstore-analytics-api.onrender.com/
+**Backend API:** https://superstore-analytics-api.onrender.com/docs
 
 ---
 
